@@ -299,7 +299,7 @@ struct ZoneData(Movable):
             return self._rule_info(False)
         var year = _utc_year(timestamp)
         var daylight = False
-        var latest = Int.MIN
+        var latest = Int.min
         # Later events win ties: "all year" rules end one year exactly when
         # the next begins (e.g. XXX-2<+01>-1,0/0,J365/23).
         for y in range(year - 1, year + 2):
@@ -350,7 +350,7 @@ struct ZoneData(Movable):
         if not self.has_dst:
             return None
         var year = _utc_year(timestamp)
-        var best = Int.MAX
+        var best = Int.max
         for y in range(year - 1, year + 2):
             var edges = self._rule_transitions(y)
             if edges[0] > timestamp and edges[0] < best:
@@ -366,8 +366,8 @@ struct ZoneData(Movable):
     def resolve_wall(self, wall: Int, fold: Int) -> WallInfo:
         """Resolve local wall seconds; fold 1 picks the later of two instants.
         """
-        var first = Int.MAX
-        var second = Int.MIN
+        var first = Int.max
+        var second = Int.min
         var gap = Optional[_Transition]()
         var cursor = wall - _WINDOW
         var offset = self.info_at(cursor).offset
@@ -389,7 +389,7 @@ struct ZoneData(Movable):
                 gap = transition
             cursor = transition.at
             offset = transition.after_offset
-        if first == Int.MAX:
+        if first == Int.max:
             if not gap:
                 # ponytail: unreachable for consistent data; keep a sane answer.
                 var guess = self.info_at(wall - self.info_at(wall).offset)
@@ -455,14 +455,14 @@ def _parse_footer(footer: String, mut zone: ZoneData) raises:
 
 
 def _dst_amount(offset: Int, previous: Int, following: Int) -> Int:
-    var best = Int.MIN
+    var best = Int.min
     for standard in [previous, following]:
-        if standard == Int.MIN:
+        if standard == Int.min:
             continue
         var amount = offset - standard
-        if best == Int.MIN or (amount > 0 and (best <= 0 or amount < best)):
+        if best == Int.min or (amount > 0 and (best <= 0 or amount < best)):
             best = amount
-    return 0 if best == Int.MIN else best
+    return 0 if best == Int.min else best
 
 
 def _parse(data: List[UInt8]) raises -> ZoneData:
@@ -520,15 +520,15 @@ def _parse(data: List[UInt8]) raises -> ZoneData:
     # positive difference to the previous or next standard offset. Negative
     # amounts (tzdata "main" winter time) flip to positive summer DST, as ICU.
     var count = len(zone.times)
-    var previous = List[Int](length=count, fill=Int.MIN)
-    var following = List[Int](length=count, fill=Int.MIN)
-    var last_standard = zone.offsets[0] if not is_dst[0] else Int.MIN
+    var previous = List[Int](length=count, fill=Int.min)
+    var following = List[Int](length=count, fill=Int.min)
+    var last_standard = zone.offsets[0] if not is_dst[0] else Int.min
     for i in range(count):
         var kind = zone.types[i]
         if not is_dst[kind]:
             last_standard = zone.offsets[kind]
         previous[i] = last_standard
-    var next_standard = Int.MIN
+    var next_standard = Int.min
     for i in range(count - 1, -1, -1):
         var kind = zone.types[i]
         if not is_dst[kind]:
@@ -553,7 +553,7 @@ def _parse(data: List[UInt8]) raises -> ZoneData:
     var initial_dst = 0
     if is_dst[0] and count > 0:
         initial_dst = max(
-            _dst_amount(zone.offsets[0], Int.MIN, following[0]), 0
+            _dst_amount(zone.offsets[0], Int.min, following[0]), 0
         )
     zone.initial = ZoneInfo(zone.offsets[0], initial_dst, 0)
 
